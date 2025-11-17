@@ -1,0 +1,198 @@
+package org.firstinspires.ftc.teamcode.autos;
+
+import com.bylazar.configurables.annotations.Configurable;
+import com.bylazar.telemetry.PanelsTelemetry;
+import com.bylazar.telemetry.TelemetryManager;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.BezierCurve;
+import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.paths.HeadingInterpolator;
+import com.pedropathing.paths.Path;
+import com.pedropathing.paths.PathChain;
+import com.pedropathing.util.Timer;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+import org.firstinspires.ftc.teamcode.teleop.Robot;
+import org.firstinspires.ftc.teamcode.teleop.ShooterState;
+
+@Autonomous(name = "farSide", group = "Autonomous")
+@Configurable // Panels
+public class pedroFarSide extends OpMode {
+
+    private TelemetryManager panelsTelemetry; // Panels Telemetry instance
+    public Follower follower; // Pedro Pathing follower instance
+    private int pathState; // Current autonomous path state (state machine)
+    private Paths paths; // Paths defined in the Paths class
+
+    private Timer pathTimer, actionTimer, opmodeTimer;
+
+    Robot robot;
+
+
+    @Override
+    public void init() {
+        pathTimer = new Timer();
+        opmodeTimer = new Timer();
+        opmodeTimer.resetTimer();
+        follower = Constants.createFollower(hardwareMap);
+
+        follower.setStartingPose(startPose);
+        robot = new Robot(hardwareMap, telemetry);
+        robot.initialize();
+
+
+    }
+
+    public void init_loop() {}
+
+    Pose startPose = new Pose(56.000, 8.000, Math.toRadians(90)); //starting position of robot
+
+    @Override
+    public void start() {
+
+        opmodeTimer.resetTimer();
+        setPathState(0);
+    }
+    /** We do not use this because everything should automatically disable **/
+    @Override
+    public void stop() {}
+
+    @Override
+    public void loop() {
+        // These loop the movements of the robot, these must be called continuously in order to work
+        follower.update();
+        autonomousPathUpdate();
+
+        telemetry.addData("path state", pathState);
+        telemetry.addData("x", follower.getPose().getX());
+        telemetry.addData("y", follower.getPose().getY());
+        telemetry.addData("heading", follower.getPose().getHeading());
+        telemetry.update();
+    }
+
+    public static class Paths {
+
+        public PathChain Path1;
+        public PathChain Path2;
+        public PathChain Path3;
+        public PathChain Path4;
+        public PathChain Path5;
+        public PathChain Path6;
+        public PathChain Path7;
+
+       public Paths(Follower follower) {
+
+        //add the Paths you created 
+
+        /*
+        eg. 
+        Path1 = follower
+                    .pathBuilder()
+                    .addPath(
+                            new BezierLine(new Pose(56.000, 8.000), new Pose(66.341, 27.902))
+                    )
+                    .setLinearHeadingInterpolation(Math.toRadians(90), Math.toRadians(115))
+                    .build();
+                  
+        */
+        
+       }
+
+       
+    public void autonomousPathUpdate() {
+        long startTime =  System.currentTimeMillis();
+        boolean startTimer = false;
+        long currentTime = 0;
+
+        switch (pathState) {
+            case 0:
+                follower.followPath(paths.Path1);
+                setPathState(1);
+
+                /*
+                if (!follower.isBusy()) {
+
+                    //runs the motor defined for that much time(eg. 1200 mili)
+                    if (System.currentTimeMillis() - startTime >= 1200) {
+                        robot.setShooter(0); //this is a method. Just define the motor or servo you want to run. eg. intake.setPower(1); 
+                        setPathState(1);
+                    }
+                  
+                }
+                */
+                break;
+
+            case 1:
+                if (!follower.isBusy()) {
+                    follower.followPath(paths.Path2);
+                    setPathState(2);
+
+                }
+                break;
+
+            case 2:
+                follower.followPath(paths.Path3);
+                setPathState(3);
+
+                break;
+
+            case 3:
+                if (!follower.isBusy()) {
+                    follower.followPath(paths.Path4);
+                    setPathState(4);
+              
+
+                }
+                break;
+
+            case 4:
+                if (!follower.isBusy()) {
+                    follower.followPath(paths.Path5);
+                    setPathState(5);
+                   
+                }
+                break;
+
+            case 5:
+                follower.followPath(paths.Path6);
+                setPathState(6);
+               
+
+                break;
+
+            case 6:
+
+                if (!follower.isBusy()) {
+                    follower.followPath(paths.Path7);
+                    setPathState(7);
+                }
+
+                break;
+
+
+            case 7:
+                if (!follower.isBusy()) {
+                    setPathState(-1); // finished
+
+                    telemetry.addData("CASE", "Finished");
+                    telemetry.update();
+                }
+                break;
+
+            default:
+
+                break;
+        }
+    }
+
+
+    /** These change the states of the paths and actions. It will also reset the timers of the individual switches **/
+    public void setPathState(int pState) {
+        pathState = pState;
+        pathTimer.resetTimer();
+    }
+}
